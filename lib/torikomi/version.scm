@@ -32,7 +32,7 @@
             print-version))
 
 (define torikomi-version
-  "0.3.7")
+  "0.3.8")
 
 (define torikomi-homepage
   "https://github.com/jjba23/torikomi")
