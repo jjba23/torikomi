@@ -4,10 +4,7 @@
 #+language: en
 #+options: toc:nil
 
-[[https://jointhefreeworld.org/ggg/dist/scheme-guile.svg]] [[https://jointhefreeworld.org/ggg/dist/gnu-guix.svg]]
-[[https://jointhefreeworld.org/ggg/dist/gnu-make.svg]]
-[[https://jointhefreeworld.org/ggg/dist/license-mit.svg]]
-[[https://jointhefreeworld.org/ggg/dist/gnu-artanis.svg]]
+[[./badges/scheme-guile.svg]] [[./badges/gnu-guix.svg]] [[./badges/gnu-make.svg]] [[./badges/license-mit.svg]] [[./badges/gnu-artanis.svg]]
 
 #+attr_html: :width 160 :alt torikomi logo
 [[file:logo.svg]]
