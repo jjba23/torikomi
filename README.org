@@ -9,19 +9,19 @@
 #+attr_html: :width 160 :alt torikomi logo
 [[file:logo.svg]]
 
-- 📖 *API reference:* [[https://jointhefreeworld.org/api-docs/torikomi/index.html][Torikomi API reference]]
+- ???? *API reference:* [[https://jointhefreeworld.org/api-docs/torikomi/index.html][Torikomi API reference]]
 
-Torikomi (取り込み): Meaning "ingest," "capture," or "import."  in Japanese.
+Torikomi (????????????): Meaning "ingest," "capture," or "import."  in Japanese.
 
 torikomi is a minimalist web service built with GNU Artanis and Guile Scheme for archiving and building collections and libraries of files.
 
-It provides a simple interface—both via a web form and a REST API—to *"sink" (download) files from a remote URL directly into a local directory* on your server.
+It provides a simple interface???both via a web form and a REST API???to *"sink" (download) files from a remote URL directly into a local directory* on your server.
 
 You can simply give the filename that you want, or use the automated naming: torikomi reads response headers and bytes, and will extract file name and file type from URLs you want and download those files and name them properly.
 
 Since torikomi is built to create multimedia archives, when conflicting between files (more than 1 of same name) torikomi saves a copy with a different name.
 
-This is torikomi version 0.3.15.  ~maak version~ prints it, and ~maak sync-version~ keeps the copies in this manual in step with ~lib/torikomi/version.scm~.
+This is torikomi version 0.4.0.  ~maak version~ prints it, and ~maak sync-version~ keeps the copies in this manual in step with ~lib/torikomi/version.scm~.
 
 - Supports traditional HTML forms and modern JSON REST endpoints.
 - A frosted-glass interface with a light and a dark theme: the theme follows the system by default, is remembered once chosen, and is applied before the first paint.
@@ -32,7 +32,7 @@ This is torikomi version 0.3.15.  ~maak version~ prints it, and ~maak sync-versi
 - TODO: Let user choose auto-conversion to AVIF or WEBP or others
 - TODO: Let user create auto tar-ball or zip
 
-If you like my work, please support me by [[https://bmc.link/jjbigorra][buying me a cup of coffee ☕]] so I can continue with a lot of motivation.
+If you like my work, please support me by [[https://bmc.link/jjbigorra][buying me a cup of coffee ???]] so I can continue with a lot of motivation.
 
 [[file:pub/screen-2026-11-21_13-57-44-2325577.png]]
 

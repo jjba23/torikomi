@@ -1,7 +1,7 @@
 ;; torikomi
 ;;
 ;; SPDX-License-Identifier: MIT
-;; Copyright © Josep Bigorra <jjbigorra@gmail.com>
+;; Copyright ?? Josep Bigorra <jjbigorra@gmail.com>
 
 ;;; Commentary:
 ;;
@@ -32,7 +32,7 @@
             print-version))
 
 (define torikomi-version
-  "0.3.15")
+  "0.4.0")
 
 (define torikomi-homepage
   "https://github.com/jjba23/torikomi")
