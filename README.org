@@ -117,6 +117,9 @@ bad day:
   refused, and 500 only for a bug.
 
 ** Configuration
+:PROPERTIES:
+:CUSTOM_ID: configuration
+:END:
 
 A deployment is configured through its environment.  Every setting has a
 default that a fresh clone runs with, so no file is required to start torikomi.
@@ -157,6 +160,60 @@ That file is still read when it is there, so an existing installation only has
 to be restarted rather than rewritten; the environment variable always wins.
 A fresh checkout needs no file at all.
 
+** Running it in a container
+:PROPERTIES:
+:CUSTOM_ID: running-it-in-a-container
+:END:
+
+Torikomi is a self-contained container image as well as a checkout: the
+checkout, GNU Artanis and every Guile library the project pins, on Alpine
+Linux.  Nothing in the image comes from a Guix store, so neither building nor
+running it needs Guix -- Podman (or Docker) is enough.  Every release is
+published to GitHub Packages from its tag:
+
+#+begin_src sh
+podman pull ghcr.io/jjba23/torikomi:latest
+#+end_src
+
+The image is built from ~Containerfile~, which ~maak container-build~ builds
+for the checkout as ~localhost/torikomi:<version>~ and
+~localhost/torikomi:latest~; ~maak container-push~ publishes it, and
+~.github/workflows/container.yml~ builds it on every push to =trunk= and
+publishes a =v*= tag to ~ghcr.io/jjba23/torikomi~ as the version and ~latest~.
+Each library is fetched from the release ~manifest.scm~ pins and verified by
+its SHA-256 in that file, and GNU Artanis is built from the release the
+manifest pins.
+
+What a deployment owns is not in the image.  It is one directory whose
+contents the image links into ~/app~, where the server writes and serves the
+files it sinks and loads the optional ~env.scm~ from:
+
+| Directory                     | What it is                                              |
+|-------------------------------+---------------------------------------------------------|
+| =/etc/torikomi/sunk/=         | the sunk files, served at ~/tmp/~                        |
+| =/etc/torikomi/env.scm=       | optional deployment settings (see [[#configuration][Configuration]]); ~TORIKOMI_*~ environment variables are the modern route and win |
+
+The entry point starts the server with ~conf/production.conf~, which listens on
+the host's loopback port 50027 -- where a reverse proxy in front of it
+connects -- so the container shares the host's network rather than publishing a
+port.  Everything else is an environment variable (see [[#configuration][Configuration]]);
+~TORIKOMI_BASE_URL~ is the one a deployment nearly always sets, since the
+default is only right on a laptop.  ~compose.yaml~ in the repository is that
+stack on one machine:
+
+#+begin_src sh
+TORIKOMI_BASE_URL=https://torikomi.example.org/tmp \
+  TORIKOMI_STATE=/srv/torikomi podman compose up -d
+#+end_src
+
+A new release is ~maak container-build~ in the new checkout and then
+~podman compose up -d~, which replaces the container because the image under
+the tag changed.  A machine that runs the published image names
+~ghcr.io/jjba23/torikomi:latest~ in its ~compose.yaml~ instead of the local
+tag, and ~podman compose up -d~ pulls it.  Compose itself is a provider Podman
+calls out to, so the machine needs one (~podman-compose~ or ~docker-compose~)
+for ~podman compose~ to run.
+
 ** Development
 
 The project uses [[https://github.com/jjba23/maak][maak]]; the tasks worth knowing:
@@ -170,6 +227,9 @@ The project uses [[https://github.com/jjba23/maak][maak]]; the tasks worth knowi
 | ~maak docs~           | Write the API reference to ~doc/api-dist/index.html~ with dokgen.    |
 | ~maak diagrams~       | Render every mermaid source under ~resources/diagrams~.             |
 | ~maak sink-dir~       | Create the sink directory the configuration names.                  |
+| ~maak container-build~ | Build the self-contained container image (~localhost/torikomi~)     |
+| ~maak container-run~  | Run the image in the foreground, with a state directory mounted.     |
+| ~maak container-push~ | Tag and push the image to GitHub Packages (~ghcr.io/jjba23/torikomi~) |
 | ~maak version~        | Print the version, licence and homepage.                            |
 | ~maak sync-version~   | Write the version into the files that cannot read it, commit and tag. |
 | ~maak fmt~            | Format the Scheme sources with ~guix style~.                        |
@@ -178,7 +238,8 @@ The project uses [[https://github.com/jjba23/maak][maak]]; the tasks worth knowi
 
 The manifest pins the Scheme libraries at the versions the project is known to
 run against, and names the command-line tools the tasks drive, so ~guix shell -m
-manifest.scm~ is the whole development environment.
+manifest.scm~ is the whole development environment -- except for the container
+tasks, which drive ~podman~ (or ~docker~) and need nothing from the manifest.
 
 ** Tests
 

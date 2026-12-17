@@ -1,0 +1,38 @@
+# What the image's build context leaves out.  The checkout that lands in /app
+# is what a server serves: the sources, the pages, the stylesheet and the
+# translations this project ships.  What is not that -- the tests, the
+# screenshots, the manual and the task runner -- is a developer's or a
+# release's, not a server's.
+
+.git
+.gitignore
+.dockerignore
+.github
+.envrc
+
+# A deployment's own sunk files are the mount at /etc/torikomi, never the
+# image: files in the build context would be baked in beside the checkout's
+# own link.
+env.scm
+pub/tmp
+
+# Build products and development trees.
+test
+doc
+reports
+badges
+log
+resources
+logo.svg
+maak.scm
+manifest.scm
+channels.scm
+README.org
+AGENTS.md
+AI_POLICY.md
+VISION.md
+*.log
+
+# The Containerfile and its siblings are not something a running server reads.
+Containerfile
+compose.yaml

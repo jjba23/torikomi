@@ -1,0 +1,44 @@
+# How torikomi runs as a container, on the machine that hosts it.
+#
+# `maak container-build' builds the image from Containerfile -- the checkout,
+# Artanis and the Guile libraries it is written with, self-contained -- and this
+# file runs it.  Nothing in the image comes from a Guix store: a deployment
+# needs Podman (or Docker), not Guix.
+#
+# What a deployment owns is kept outside the image, in one directory mounted at
+# /etc/torikomi:
+#
+#   /srv/torikomi/sunk/     the files this instance has sunk and serves at /tmp/
+#   /srv/torikomi/env.scm   optional deployment settings (TORIKOMI_* variables
+#                           in `environment:' below are the modern route and win)
+#
+# The image links both into /app, where the server writes and serves the files
+# and where its ENTRY loads env.scm when it is there; torikomi creates the sink
+# directory itself on the first sink.
+#
+# Everything else torikomi knows about itself is an environment variable (see
+# `(torikomi preferences)').  TORIKOMI_BASE_URL is the one a deployment nearly
+# always sets: it is the address public URLs start with, and the default
+# (http://localhost:50027/tmp) is only right on a laptop.  Either export it
+# before `podman compose up -d', or add it to `environment:' below.
+#
+# The port torikomi listens on is the host's loopback (host.addr = 127.0.0.1,
+# host.port = 50027 in conf/production.conf), which is what a reverse proxy in
+# front of it connects to, so the container shares the host's network rather
+# than publishing a port.
+#
+# A new release is `maak container-build' in the new checkout and then
+# `podman compose up -d', which replaces the container because the image under
+# the tag changed.  Compose itself is a provider Podman calls out to, so the
+# machine needs one (`podman-compose' or `docker-compose') for `podman compose'
+# to run.
+services:
+  torikomi:
+    image: localhost/torikomi:latest
+    container_name: torikomi
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TORIKOMI_BASE_URL: ${TORIKOMI_BASE_URL:-http://localhost:50027/tmp}
+    volumes:
+      - ${TORIKOMI_STATE:-/srv/torikomi}:/etc/torikomi

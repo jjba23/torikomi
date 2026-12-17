@@ -4,12 +4,17 @@
 ;; Copyright © Josep Bigorra <jjbigorra@gmail.com>
 
 (define-module (maak)
-  #:export (agents checkout-version default dev diagrams docs fetch-skill fmt 
+  #:export (agents checkout-version container-build container-push
+            container-run default dev diagrams docs fetch-skill fmt 
             hot-reload hr kill-server olive-css production-server repl server 
             sink-dir sink-directory slurp test test-local-api-call 
             torikomi-version-library version version-check sync-version 
             release)
   #:use-module (maak maak)
+  ;; The container helpers are imported under a prefix: this file's own tasks
+  ;; are named `container-build' and its siblings, and a task may not shadow
+  ;; the helper it calls.
+  #:use-module ((maak container) #:prefix ct:)
   #:use-module ((ice-9 rdelim) #:select (read-line))
   ;; What the release tasks read the tree with: a file that carries a copy of
   ;; the version is rewritten through a regular expression.  The DSL
@@ -642,6 +647,81 @@ over general advice, and the narrowest rule here wins over the broadest.
                     (newline port)
                     (display practice port))
                   agent-practices)))))
+
+;; ====== The container image ======
+;;
+;; torikomi as a self-contained Podman (or Docker) image: the Containerfile at
+;; the root builds the checkout, GNU Artanis and every Guile library the
+;; project pins, on Alpine Linux.  Nothing in it comes from a Guix store, so
+;; neither the build nor the deployment needs Guix.
+;;
+;; What a deployment owns is not in the image: the files it has sunk live in a
+;; state directory mounted at `/etc/torikomi` (see `compose.yaml`) which the
+;; image links into `/app/pub/tmp`.
+
+;; Where `maak container-push' publishes.  GitHub Packages takes
+;; `ghcr.io/<owner>/<project>', and `.github/workflows/container.yml' publishes
+;; a release there; the container engine has to be logged in to push.
+(define container-registry
+  "ghcr.io/jjba23/torikomi")
+
+;; The image as a local build names it: what `compose.yaml' runs, and no
+;; registry has to answer for it.
+(define container-local-image
+  "localhost/torikomi")
+
+;; Where a deployment's own sunk files are mounted in the container.
+(define container-state-directory
+  "/etc/torikomi")
+
+(define (container-build)
+  "Build torikomi's container image from the Containerfile in this checkout.
+
+The image is tagged `localhost/torikomi:<version>' and
+`localhost/torikomi:latest', where the version is the release this checkout
+would be released as (`maak version').  It carries the checkout, GNU Artanis
+and every Guile library the project pins; a container engine (Podman or
+Docker) builds it, and nothing else has to be installed."
+  (let ((version (release-version)))
+    (log-info "Building ~a:~a." container-local-image version)
+    (ct:container-build "."
+                        #:file "Containerfile"
+                        #:tag (~ "~a:~a" container-local-image version)
+                        #:build-args (list (~ "VERSION=~a" version))
+                        #:verbose? #t)
+    (ct:container-tag (~ "~a:~a" container-local-image version)
+                      (~ "~a:latest" container-local-image))))
+
+(define* (container-run #:optional (state-directory
+                                    (or (getenv "TORIKOMI_STATE")
+                                        "/srv/torikomi")))
+  "Run torikomi's container image in the foreground, on this machine's port.
+
+STATE-DIRECTORY, `TORIKOMI_STATE' or `/srv/torikomi' by default, is mounted at
+`/etc/torikomi' and holds the `sunk' directory the server writes and serves
+sunk files from.  The container shares the host's network, so the server
+listens on the host's loopback where conf/production.conf puts it
+(127.0.0.1:50027)."
+  (ct:container-run (~ "~a:latest" container-local-image)
+                    #:name "torikomi"
+                    #:network "host"
+                    #:volume (list (~ "~a:~a" state-directory
+                                     container-state-directory))
+                    #:verbose? #t))
+
+(define* (container-push #:key (registry container-registry))
+  "Publish the built image to REGISTRY, as the version and `latest'.
+
+REGISTRY defaults to `ghcr.io/jjba23/torikomi' (GitHub Packages).  The
+container engine has to be logged in there already, as the account the
+namespace belongs to (`podman login ghcr.io')."
+  (let ((version (release-version)))
+    (for-each (lambda (tag)
+                (let ((target (~ "~a:~a" registry tag)))
+                  (ct:container-tag (~ "~a:~a" container-local-image version)
+                                    target)
+                  (ct:container-push target)))
+              (list version "latest"))))
 
 ;; ====== Releases ======
 ;;
