@@ -185,13 +185,19 @@ COPY . /app
 # loads from the toplevel when it is there.  The links dangle until the state
 # directory is mounted, and torikomi creates the sink directory itself on the
 # first sink.  The checkout belongs to uid 1000, which is the user the container
-# runs as: the server creates directories of its own under /app.
+# runs as: the server creates directories of its own under /app.  The mode is
+# opened as well, because the ownership is the part a deployment can lose: a
+# rootless Podman storage that untars this layer without its id mapping leaves
+# /app owned by root while the modes it wrote are these, and a server that
+# cannot `mkdir -p /app/sys/i18n/locale` never starts.  /app is this image's
+# own copy, not the host's files, so a writable one costs nothing.
 RUN set -eu; \
     rm -rf /app/pub/tmp /app/env.scm; \
     mkdir -p /app/pub; \
     ln -s /etc/torikomi/sunk /app/pub/tmp; \
     ln -s /etc/torikomi/env.scm /app/env.scm; \
-    chown -R 1000:1000 /app
+    chown -R 1000:1000 /app; \
+    chmod -R a+rwX /app
 
 EXPOSE 50027
 
