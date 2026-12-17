@@ -88,9 +88,9 @@ RUN set -eu; \
 
 # guile-uuid, which no distribution in reach packages, and which hygguile
 # names the elements of a page with.
-ADD https://codeberg.org/elb/guile-uuid/archive/v0.9.1.tar.gz /tmp/guile-uuid.tar.gz
+ADD https://github.com/jjba23/guile-uuid/archive/refs/tags/v0.9.1.tar.gz /tmp/guile-uuid.tar.gz
 RUN set -eu; \
-    echo "7f57c9da054177e8e4cb3af5cd6e3bc71fefad589af2f950512935c27935bce6  /tmp/guile-uuid.tar.gz" \
+    echo "5185ef6c22d2d4c92b735292bc4f82c770b9f319ea026f8d56f9c0b73639e193  /tmp/guile-uuid.tar.gz" \
       | sha256sum -c -; \
     mkdir -p /tmp/guile-uuid; \
     tar xzf /tmp/guile-uuid.tar.gz -C /tmp/guile-uuid --strip-components=1; \
@@ -100,11 +100,11 @@ RUN set -eu; \
 
 # The collection's libraries, at the releases `manifest.scm' pins.
 ADD https://github.com/jjba23/hygguile/archive/refs/tags/v2.8.6.tar.gz /tmp/hygguile.tar.gz
-ADD https://codeberg.org/jjba23/kracht/archive/v0.3.8.tar.gz /tmp/kracht.tar.gz
+ADD https://github.com/jjba23/kracht/archive/refs/tags/v0.3.8.tar.gz /tmp/kracht.tar.gz
 RUN set -eu; \
     echo "a4903e4ae35289f6b514631ee9365f278ff805abb44d225a6f0acb1faa0da3e0  /tmp/hygguile.tar.gz" \
       | sha256sum -c -; \
-    echo "df1cd74dcb8972693a7639c28deff4355e3d33627c813fe83dc26669d9b5415d  /tmp/kracht.tar.gz" \
+    echo "3c46c4f06ee5f9e9e96bf310547c38248a205f3c0f20ee3bfa204acc9d5f0218  /tmp/kracht.tar.gz" \
       | sha256sum -c -; \
     for lib in hygguile kracht; do \
       mkdir -p "/tmp/$lib"; \
