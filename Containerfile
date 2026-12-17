@@ -184,12 +184,14 @@ COPY . /app
 # defaults to `pub/tmp') and the deployment's optional `env.scm', which ENTRY
 # loads from the toplevel when it is there.  The links dangle until the state
 # directory is mounted, and torikomi creates the sink directory itself on the
-# first sink.
+# first sink.  The checkout belongs to uid 1000, which is the user the container
+# runs as: the server creates directories of its own under /app.
 RUN set -eu; \
     rm -rf /app/pub/tmp /app/env.scm; \
     mkdir -p /app/pub; \
     ln -s /etc/torikomi/sunk /app/pub/tmp; \
-    ln -s /etc/torikomi/env.scm /app/env.scm
+    ln -s /etc/torikomi/env.scm /app/env.scm; \
+    chown -R 1000:1000 /app
 
 EXPOSE 50027
 
